@@ -1,0 +1,30 @@
+{
+  "invoice_number": "INV-2026-001",
+  "issue_date": "2026-04-21",
+  "due_date": "2026-05-21",
+  "currency": "USD",
+  "tax_rate": 0.10,
+  "notes": "Payment via bank transfer. Thank you for choosing us!",
+  "company": {
+    "name": "Your Company Ltd.",
+    "address": "123 Main Street",
+    "city": "Colombo, Sri Lanka",
+    "phone": "+94 11 000 0000",
+    "email": "billing@yourcompany.com",
+    "website": "www.yourcompany.com",
+    "tax_id": "TAX-001"
+  },
+  "customer": {
+    "name": "John Smith",
+    "company": "Client Corp",
+    "email": "john@clientcorp.com",
+    "address": "456 Client Avenue",
+    "city": "Kandy, Sri Lanka",
+    "phone": "+94 81 111 1111"
+  },
+  "items": [
+    { "description": "Website Redesign", "quantity": 1, "unit_price": 1200.00 },
+    { "description": "SEO Optimization (monthly)", "quantity": 3, "unit_price": 250.00 },
+    { "description": "Logo Design", "quantity": 1, "unit_price": 350.00 }
+  ]
+}
