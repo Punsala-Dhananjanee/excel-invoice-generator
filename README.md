@@ -35,7 +35,7 @@ excel-invoice-generator/
 ## ⚙️ Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/excel-invoice-generator.git
+git clone https://github.com/Punsala-Dhananjanee/excel-invoice-generator.git
 cd excel-invoice-generator
 pip install -r requirements.txt
 ```
