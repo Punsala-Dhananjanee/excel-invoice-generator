@@ -48,42 +48,62 @@ def export_pdf(invoice: Invoice, output_path: str) -> str:
     # ── Header ────────────────────────────────────────────────────────────────
     header_data = [[
         Paragraph(invoice.company.name.upper(),
-                  _style(fontSize=18, textColor=C_WHITE, fontName="Helvetica-Bold")),
+                  _style(fontSize=16, textColor=C_WHITE, fontName="Helvetica-Bold",
+                         leading=20, spaceAfter=0)),
         Paragraph("INVOICE",
-                  _style(fontSize=22, textColor=C_WHITE, fontName="Helvetica-Bold",
-                         alignment=TA_RIGHT)),
+                  _style(fontSize=20, textColor=C_WHITE, fontName="Helvetica-Bold",
+                         alignment=TA_RIGHT, leading=24, spaceAfter=0)),
     ]]
-    header_table = Table(header_data, colWidths=[W*0.55, W*0.45])
+    header_table = Table(header_data, colWidths=[W*0.55, W*0.45], rowHeights=[18*mm])
     header_table.setStyle(TableStyle([
         ("BACKGROUND", (0,0), (0,0), C_DARK_BLUE),
         ("BACKGROUND", (1,0), (1,0), C_ACCENT_BLUE),
-        ("PADDING", (0,0), (-1,-1), 12),
+        ("LEFTPADDING",   (0,0), (-1,-1), 14),
+        ("RIGHTPADDING",  (0,0), (-1,-1), 14),
+        ("TOPPADDING",    (0,0), (-1,-1), 0),
+        ("BOTTOMPADDING", (0,0), (-1,-1), 0),
         ("VALIGN", (0,0), (-1,-1), "MIDDLE"),
     ]))
     story.append(header_table)
     story.append(Spacer(1, 6*mm))
 
     # ── Company + Invoice Details ─────────────────────────────────────────────
-    company_lines = "\n".join(filter(None, [
-        invoice.company.address,
-        invoice.company.city,
-        invoice.company.phone,
-        invoice.company.email,
-        invoice.company.website,
+    company_info = [
+        [Paragraph(line, _style(fontSize=8, textColor=C_DARK_GRAY, leading=14))]
+        for line in filter(None, [
+            invoice.company.address,
+            invoice.company.city,
+            invoice.company.phone,
+            invoice.company.email,
+            invoice.company.website,
+        ])
+    ]
+
+    inv_rows = [
+        [Paragraph("<b>Invoice No:</b>", _style(fontSize=8, textColor=C_DARK_GRAY)),
+         Paragraph(invoice.invoice_number, _style(fontSize=8, textColor=C_DARK_GRAY))],
+        [Paragraph("<b>Issue Date:</b>", _style(fontSize=8, textColor=C_DARK_GRAY)),
+         Paragraph(invoice.issue_date, _style(fontSize=8, textColor=C_DARK_GRAY))],
+        [Paragraph("<b>Due Date:</b>", _style(fontSize=8, textColor=C_DARK_GRAY)),
+         Paragraph(invoice.due_date, _style(fontSize=8, textColor=C_DARK_GRAY))],
+        [Paragraph("<b>Currency:</b>", _style(fontSize=8, textColor=C_DARK_GRAY)),
+         Paragraph(invoice.currency, _style(fontSize=8, textColor=C_DARK_GRAY))],
+    ]
+
+    company_table = Table(company_info, colWidths=[W*0.5])
+    company_table.setStyle(TableStyle([
+        ("VALIGN", (0,0), (-1,-1), "TOP"),
+        ("PADDING", (0,0), (-1,-1), 1),
     ]))
 
-    inv_details = "\n".join([
-        f"<b>Invoice No:</b>  {invoice.invoice_number}",
-        f"<b>Issue Date:</b>  {invoice.issue_date}",
-        f"<b>Due Date:</b>   {invoice.due_date}",
-        f"<b>Currency:</b>    {invoice.currency}",
-    ])
+    inv_table = Table(inv_rows, colWidths=[W*0.25, W*0.25])
+    inv_table.setStyle(TableStyle([
+        ("VALIGN", (0,0), (-1,-1), "TOP"),
+        ("PADDING", (0,0), (-1,-1), 2),
+        ("ALIGN", (0,0), (0,-1), "RIGHT"),
+    ]))
 
-    meta_data = [[
-        Paragraph(company_lines, _style(fontSize=8, textColor=C_DARK_GRAY, leading=13)),
-        Paragraph(inv_details,   _style(fontSize=8, textColor=C_DARK_GRAY, leading=13,
-                                        alignment=TA_RIGHT)),
-    ]]
+    meta_data = [[company_table, inv_table]]
     meta_table = Table(meta_data, colWidths=[W*0.5, W*0.5])
     meta_table.setStyle(TableStyle([
         ("VALIGN", (0,0), (-1,-1), "TOP"),
@@ -103,14 +123,25 @@ def export_pdf(invoice: Invoice, output_path: str) -> str:
     ]))
     story.append(bill_header)
 
-    bill_lines = "\n".join(filter(None, [
-        invoice.customer.company or invoice.customer.name,
-        invoice.customer.address,
-        invoice.customer.city,
-        invoice.customer.email,
-        invoice.customer.phone,
+    bill_rows = [
+        [Paragraph(line, _style(fontSize=8, textColor=C_DARK_GRAY, leading=14))]
+        for line in filter(None, [
+            invoice.customer.company or invoice.customer.name,
+            invoice.customer.address,
+            invoice.customer.city,
+            invoice.customer.email,
+            invoice.customer.phone,
+        ])
+    ]
+    bill_body = Table(bill_rows, colWidths=[W * 0.45])
+    bill_body.setStyle(TableStyle([
+        ("VALIGN", (0,0), (-1,-1), "TOP"),
+        ("LEFTPADDING", (0,0), (-1,-1), 5),
+        ("RIGHTPADDING", (0,0), (-1,-1), 5),
+        ("TOPPADDING", (0,0), (-1,-1), 2),
+        ("BOTTOMPADDING", (0,0), (-1,-1), 2),
     ]))
-    story.append(Paragraph(bill_lines, _style(fontSize=8, textColor=C_DARK_GRAY, leading=13)))
+    story.append(bill_body)
     story.append(Spacer(1, 6*mm))
 
     # ── Items Table ───────────────────────────────────────────────────────────
